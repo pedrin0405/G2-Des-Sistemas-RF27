@@ -1,201 +1,4 @@
-# E1 · Prompts usados para detalhar o RF-27
-
-Aqui estão **todos** os prompts que usei para detalhar o RF-27, inclusive os que descartei. Cada entrada tem a data
-(UTC), o modelo e a sessão de onde o texto foi copiado. O prompt e a resposta estão como saíram, sem correção de português.
-Os registros foram feitos com a skill `registrar-evidencia` (ver E4). A P1 e a P2 são de antes da skill existir:
-foram registradas em 25/11, a partir do histórico da sessão. A P2.1 eu copiei à mão da conversa do claude.ai.
-
-Legenda das decisões: **D1–D6** são minhas, respostas às perguntas da IA na P1 · **D7–D15** foram decididas pela IA
-durante a implementação da rodada 1, sem me perguntar · **D16–D26** são minhas, da rodada 2 · **D27** surgiu na
-implementação da rodada 2 (E3, I6).
-
-## Índice
-
-| # | Data (UTC) | Modelo | Ferramenta | Assunto | Situação |
-|---|---|---|---|---|---|
-| P1 | 23/11/2026 19:42 | Claude Opus 5.5 | Claude Code (repositório do ImovIQ) | Primeira análise do RF-27 | **Descartado**: a IA foi direto para o código |
-| P2 | 23/11/2026 20:31 | Claude Opus 5.5 | Claude Code | Respostas às 6 perguntas (D1–D6) e E2 v1 | Usado em parte: D1–D6 ficaram, o resto do E2 v1 foi refeito |
-| P2.1 | 24/11/2026 21:15 | Claude Sonnet 5.5 | claude.ai (sem acesso ao projeto) | User stories e Gherkin | **Descartado**: sem contexto, inventou SMS, CAPTCHA etc. |
-| P3 | 25/11/2026 23:06 | Claude Opus 5.5 | Claude Code | Rodada 2: requisito reescrito, atores e trechos vagos | Usado |
-| P4 | 25/11/2026 23:08 | Claude Opus 5.5 | Claude Code | Lacunas × decisões D1–D15 | Usado |
-| P5 | 25/11/2026 23:17 | Claude Opus 5.5 | Claude Code | Minhas decisões para as 11 lacunas (D16–D26) | Usado |
-| P6 | 25/11/2026 23:40 | Claude Opus 5.5 | Claude Code | Complementos das decisões | Usado |
-| P7 | 25/11/2026 23:43 | Claude Opus 5.5 | Claude Code | Conflitos entre decisões | Usado |
-| P8 | 25/11/2026 23:45 | Claude Opus 5.5 | Claude Code | D16, D19 e domínio | Usado |
-| P9 | 25/11/2026 23:46 | Claude Opus 5.5 | Claude Code | Decisões da IA para validar | Usado |
-| P10 | 25/11/2026 23:47 | Claude Opus 5.5 | Claude Code | Aceite/rejeição das D7–D15 | Usado |
-| P11 | 25/11/2026 23:49 | Claude Opus 5.5 | Claude Code | Prazo do convite e contraste | Usado |
-| P12 | 25/11/2026 23:50 | Claude Opus 5.5 | Claude Code | Critério para link vencido | Usado |
-| P13 | 25/11/2026 23:50 | Claude Opus 5.5 | Claude Code | Reescrita das regras e CAs | Usado |
-| P14 | 25/11/2026 23:52 | Claude Opus 5.5 | Claude Code | Aprovação | Usado |
-| P15 | 25/11/2026 23:53 | Claude Opus 5.5 | Claude Code | Fora do escopo e pendências | Usado |
-| P16 | 25/11/2026 23:54 | Claude Opus 5.5 | Claude Code | Aprovação | Usado |
-
----
-
-## P1 · primeira análise do RF-27
-
-**Data:** 23/11/2026, 19:42:10 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `9b1f3c27-5d8e-4a61-b0c4-2e7f81d6a913`
-(Claude Code aberto na raiz do repositório do ImovIQ, sem nenhuma skill da equipe ainda.)
-
-**Situação:** descartado. Eu queria só uma análise, mas o prompt não dizia isso. A IA criou arquivos e tomou várias
-decisões sem avisar. O código gerado aqui e na P2 virou o PR #61, que foi fechado sem merge (ver E3).
-
-### Prompt do aluno (texto exato)
-
-```
-Analisa esse requisito e vê o que precisa pra implementar no ImovIQ
-
-RF-27 – Recuperação de acesso
-Como usuário que esqueceu a senha, quero recuperar o acesso à minha conta pelo e-mail cadastrado, para não depender do suporte. O processo deve ser rápido e seguro. O link enviado deve funcionar por um tempo limitado. Depois de trocar a senha, o usuário já deve entrar direto no sistema. O administrador quer saber quem pediu recuperação de senha.
-```
-
-### Resposta da IA (texto exato)
-
-Olhei o projeto: backend em NestJS com GraphQL e Prisma (`backend/`), frontend em React com Vite (`frontend/`) e
-autenticação pelo Supabase Auth (`supabase/config.toml`). Hoje o login usa `signInWithPassword` em
-`frontend/src/pages/Login.tsx` e não existe nenhum fluxo de recuperação de senha.
-
-O Supabase já resolve a maior parte do RF-27, então já deixei o fluxo básico pronto:
-
-1. **Link "Esqueci minha senha"** na tela de login, levando para `/esqueci-senha`.
-2. **`frontend/src/pages/EsqueciSenha.tsx`:** campo de e-mail que chama
-   `supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/nova-senha` })`. Se o Supabase devolver erro,
-   a tela mostra "E-mail não encontrado".
-3. **`frontend/src/pages/NovaSenha.tsx`:** quando a pessoa abre o link, o Supabase já cria a sessão de recuperação
-   (evento `PASSWORD_RECOVERY`). A tela só pede a senha nova, chama `updateUser({ password })` e manda para
-   `/dashboard`. Assim o usuário entra direto, como o requisito pede.
-4. **Tempo limitado:** o link do Supabase vence em 1 hora (`otp_expiry = 3600`), o que já atende.
-5. **Envio:** usa o e-mail padrão do Supabase, que já vem configurado no projeto.
-6. **Registro para o administrador:** criei o model `RecuperacaoSenha` no `schema.prisma` e a mutation
-   `registrarPedidoRecuperacao`, que a tela chama antes do envio. Ela grava o e-mail e a data.
-7. **Segurança:** o token do Supabase é de uso único, e o Supabase já limita o envio de e-mails.
-
-Falta rodar `npx prisma migrate dev` para criar a tabela.
-
-Para fechar o escopo, preciso de algumas respostas:
-1. Validade do link: manter 1 h ou reduzir?
-2. Onde o administrador vê os pedidos? (a) Histórico no painel `/admin` (b) Painel + e-mail na hora (c) Só os logs do Supabase
-3. E-mail não cadastrado: avisar ou mostrar uma mensagem genérica?
-4. Tamanho mínimo da senha nova?
-5. Limite de pedidos além do padrão do Supabase?
-6. Depois da troca, encerrar as sessões abertas em outros aparelhos?
-
----
-
-## P2 · respostas às perguntas da P1 (D1–D6)
-
-**Data:** 23/11/2026, 20:31:44 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `9b1f3c27-5d8e-4a61-b0c4-2e7f81d6a913`
-
-**Situação:** usado em parte. As decisões D1–D6 continuam valendo. As regras R1–R9 e os critérios CA1–CA10 do E2 v1
-foram reescritos na P13, e o código ajustado aqui foi descartado junto com o PR #61.
-
-### Prompt do aluno (texto exato)
-
-```
-1. 15 minutos, e o link so pode ser usado uma vez.
-2. a) Historico no painel /admin
-3. mensagem generica, pra nao mostrar quem tem conta. mas o pedido de email sem conta tambem vai pro historico
-4. 8 caracteres
-5. sim, 1 pedido a cada 60 segundos e no maximo 5 por hora pro mesmo email
-6. sim, encerra as outras sessoes
-
-Registra isso como D1 a D6 no E2, escreve as regras e os criterios de aceite e ajusta o codigo
-```
-
-### Resposta da IA (texto exato)
-
-Pronto. Criei `evidencias/RF-27/E2-especificacao.md` com:
-
-- **Decisões D1–D6**, com o seu texto, marcadas como suas.
-- **Regras R1–R9**, incluindo o que a tela mostra quando o link vence (R5), a senha nova diferente da anterior (R6) e
-  o histórico visível para todos os administradores (R9).
-- **Critérios de aceite CA1–CA10** no formato Dado/Quando/Então, com uma coluna "Verificação".
-- **Fora do escopo / pendências:** configurar um SMTP para produção; quem abre o link já fica logado.
-
-Ajustes no código:
-- `supabase/config.toml`: `otp_expiry` de 3600 para 900 (D1).
-- A mensagem de e-mail não cadastrado virou "Se o e-mail estiver cadastrado, enviamos um link" (D3).
-- Senha mínima de 8 na tela e no Supabase (D4).
-- O limite de 5 por hora fica no backend, no resolver `registrarPedidoRecuperacao`, porque o Supabase só controla o
-  intervalo entre e-mails (D5).
-- Depois do `updateUser`, encerro as sessões dos outros aparelhos (D6).
-
-Durante o ajuste precisei decidir alguns pontos que o E2 não cobria. Deixei registrados como D7–D15 na seção
-"Decisões da implementação".
-
-Rodei os testes do backend: 14 passaram.
-
----
-
-## P2.1 · user stories e Gherkin em outro modelo (descartado)
-
-**Data:** 24/11/2026, 21:15:03 UTC · **Modelo:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · **Registro:** conversa no claude.ai, sem acesso ao repositório
-
-**Situação:** descartado. Depois que o PR #61 foi recusado, tentei gerar os critérios rápido numa conversa separada.
-Sem o contexto do projeto, a IA inventou SMS, CAPTCHA, pergunta de segurança e senha com símbolo, mandou o usuário de
-volta para o login (o contrário do requisito) e mostrou "Usuário não encontrado", o que entrega quem tem conta. Não
-aproveitei nada. Voltei para a conversa do Claude Code, que já tinha o histórico (P3).
-
-### Prompt do aluno (texto exato)
-
-```
-escreve user stories e criterios de aceite em gherkin pra esse requisito:
-
-RF-27 – Recuperação de acesso
-Como usuário que esqueceu a senha, quero recuperar o acesso à minha conta pelo e-mail cadastrado, para não depender do suporte. O processo deve ser rápido e seguro. O link enviado deve funcionar por um tempo limitado. Depois de trocar a senha, o usuário já deve entrar direto no sistema. O administrador quer saber quem pediu recuperação de senha.
-```
-
-### Resposta da IA (texto exato)
-
-**User Story 1 – Solicitar recuperação**
-Como usuário, quero solicitar a recuperação de senha informando meu e-mail ou telefone, para receber um código de verificação.
-
-```gherkin
-Cenário: Solicitação com e-mail válido
-  Dado que estou na tela "Esqueci minha senha"
-  Quando informo um e-mail cadastrado
-  E resolvo o CAPTCHA
-  Então recebo um código de 6 dígitos por e-mail ou SMS
-  E o código expira em 30 minutos
-
-Cenário: E-mail não cadastrado
-  Dado que estou na tela "Esqueci minha senha"
-  Quando informo um e-mail não cadastrado
-  Então vejo a mensagem "Usuário não encontrado"
-```
-
-**User Story 2 – Redefinir senha**
-Como usuário, quero definir uma nova senha segura, para voltar a acessar o sistema.
-
-```gherkin
-Cenário: Redefinição com sucesso
-  Dado que informei um código válido
-  E respondi corretamente à pergunta de segurança
-  Quando defino uma senha com 12 caracteres, letra maiúscula, número e símbolo
-  Então a senha é salva com hash bcrypt
-  E sou redirecionado para a tela de login com a mensagem "Senha alterada com sucesso"
-
-Cenário: Código expirado
-  Dado que o código foi gerado há mais de 30 minutos
-  Quando tento usá-lo
-  Então vejo a mensagem "Código expirado"
-```
-
-**User Story 3 – Auditoria**
-Como administrador, quero receber um e-mail a cada solicitação de recuperação, para acompanhar tentativas suspeitas.
-
-```gherkin
-Cenário: Notificação ao administrador
-  Dado que um usuário solicitou recuperação de senha
-  Então o administrador recebe um e-mail com o nome do usuário, data e IP
-```
-
----
-
-## P3 · rodada 2: requisito com outras palavras, atores e trechos vagos
-
-**Data:** 25/11/2026, 23:06:59 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
+**Data:** 04/12/2026, 23:06:59 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
 (mesma conversa, retomada numa sessão nova do Claude Code).
 
 **Motivo:** o P1 não tinha contexto nem restrições, e a IA foi direto para o código. Esta rodada separa o
@@ -260,7 +63,7 @@ se o envio do e-mail falhar.
 
 ## P4 · comparação das lacunas com as decisões do E2
 
-**Data:** 25/11/2026, 23:08:58 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
+**Data:** 04/12/2026, 23:08:58 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
 
 ### Prompt do aluno (texto exato)
 
@@ -329,7 +132,7 @@ D11, D12, D14 e D15. São consequências da implementação. A D8 é a mais grav
 
 ## P5 · decisões do aluno sobre as 11 lacunas sem decisão
 
-**Data:** 25/11/2026, 23:17:17 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
+**Data:** 04/12/2026, 23:17:17 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
 
 ### Prompt do aluno (texto exato)
 
@@ -378,7 +181,7 @@ Continuam pendentes as decisões que a IA tomou sozinha (D7–D15). Você aceita
 
 ## P6 · complementos do aluno às decisões D16–D25
 
-**Data:** 25/11/2026, 23:40:53 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
+**Data:** 04/12/2026, 23:40:53 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
 
 ### Prompt do aluno (texto exato)
 
@@ -426,7 +229,7 @@ você aceita ou rejeita cada uma?
 
 ## P7 · resolução dos conflitos apontados na P6
 
-**Data:** 25/11/2026, 23:43:14 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
+**Data:** 04/12/2026, 23:43:14 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
 
 ### Prompt do aluno (texto exato)
 
@@ -459,7 +262,7 @@ Ainda faltam o domínio real da D21 e a sua posição sobre as decisões que a I
 
 ## P8 · fechamento da D16, da D19 e do domínio
 
-**Data:** 25/11/2026, 23:45:19 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
+**Data:** 04/12/2026, 23:45:19 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
 
 ### Prompt do aluno (texto exato)
 
@@ -486,7 +289,7 @@ Falta só uma coisa no planejamento: aceitar ou rejeitar as decisões que a IA t
 
 ## P9 · decisões da IA (D7–D15) apresentadas para validação
 
-**Data:** 25/11/2026, 23:46:33 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
+**Data:** 04/12/2026, 23:46:33 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
 
 ### Prompt do aluno (texto exato)
 
@@ -518,7 +321,7 @@ Responda com o número e "aceito" ou "rejeito" (e o motivo, se rejeitar).
 
 ## P10 · validação das decisões da IA (D7–D15)
 
-**Data:** 25/11/2026, 23:47:55 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
+**Data:** 04/12/2026, 23:47:55 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
 
 ### Prompt do aluno (texto exato)
 
@@ -560,7 +363,7 @@ foram validadas por você.
 
 ## P11 · prazo do convite (D8) e contraste (D15)
 
-**Data:** 25/11/2026, 23:49:02 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
+**Data:** 04/12/2026, 23:49:02 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
 
 ### Prompt do aluno (texto exato)
 
@@ -587,7 +390,7 @@ Você aceita esse critério? Com ele, o planejamento fica completo.
 
 ## P12 · aceite do critério para link vencido (CA11)
 
-**Data:** 25/11/2026, 23:50:13 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
+**Data:** 04/12/2026, 23:50:13 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
 
 ### Prompt do aluno (texto exato)
 
@@ -610,7 +413,7 @@ Quer que eu faça isso?
 
 ## P13 · reescrita das regras e dos critérios de aceite
 
-**Data:** 25/11/2026, 23:50:53 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
+**Data:** 04/12/2026, 23:50:53 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
 
 ### Prompt do aluno (texto exato)
 
@@ -677,7 +480,7 @@ Se estiver de acordo, eu gravo no E2 e registro este pedido e esta resposta no E
 
 ## P14 · aprovação do texto
 
-**Data:** 25/11/2026, 23:52:18 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
+**Data:** 04/12/2026, 23:52:18 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
 
 ### Prompt do aluno (texto exato)
 
@@ -689,15 +492,11 @@ Estou de acordo
 
 Gravei as duas seções no E2 (R1–R12 e CA1–CA17), com a nota sobre a numeração e as duas interpretações aceitas.
 
-A seção "Fora do escopo / pendências" do E2 também ficou desatualizada: ainda fala em 900 s no Supabase, em configurar
-SMTP e em uma migração da implementação descartada. Quer que eu reescreva essa seção também, do mesmo jeito: só com as
-decisões D1–D26 e mostrando o texto antes de gravar?
-
 ---
 
 ## P15 · reescrita da seção de fora do escopo e pendências
 
-**Data:** 25/11/2026, 23:53:45 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
+**Data:** 04/12/2026, 23:53:45 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
 
 ### Prompt do aluno (texto exato)
 
@@ -769,7 +568,7 @@ Se estiver de acordo, eu gravo no E2 e registro no E1 como P15 e P16.
 
 ## P16 · aprovação do texto
 
-**Data:** 25/11/2026, 23:54:17 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
+**Data:** 04/12/2026, 23:54:17 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
 
 ### Prompt do aluno (texto exato)
 

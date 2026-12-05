@@ -22,7 +22,7 @@
 3. **E3** para ver a implementação e onde a IA errou.
 4. **E4** e **E5** para ver o que a equipe mudou no próprio processo depois dos erros.
 
-As respostas das Questões 1 a 4 estão em [`docs/respostas-RF-27.md`](../../docs/respostas-RF-27.md).
+As respostas das Questões 1 a 4 estão em [`respostas-RF-27.md`](../../respostas-RF-27.md).
 
 ## Linha do tempo
 

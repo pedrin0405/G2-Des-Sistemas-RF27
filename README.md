@@ -16,17 +16,16 @@ evidencias/RF-27/
 ├── E4/definicoes/                   arquivos de definição das skills, do subagente e dos MCPs
 ├── E5-claude-md.md                  Parte 1 · E5
 └── E5/                              CLAUDE.md antes e depois
-docs/
-└── respostas-RF-27.md               Partes 2, 3 e 4 · Questões 1 a 4
+respostas-RF-27.md                   Questões 1 a 4
 ```
 
 ## Atalhos
 
 - [Evidências (Parte 1)](evidencias/RF-27/README.md)
-- [Questão 1 · primeiro prompt e suposições](docs/respostas-RF-27.md#questão-1-primeiro-prompt-resposta-e-suposições-da-ia)
-- [Questão 2 · informação que a IA não tinha](docs/respostas-RF-27.md#questão-2-uma-informação-que-a-ia-não-tinha-como-saber)
-- [Questão 3 · início da implementação e critério mal entendido](docs/respostas-RF-27.md#questão-3-o-que-iniciou-a-implementação-e-um-critério-que-a-ia-entendeu-errado)
-- [Questão 4 · caminho do requisito ao merge](docs/respostas-RF-27.md#questão-4-o-caminho-do-rf-27-do-requisito-ao-merge)
+- [Questão 1 · primeiro prompt e suposições](respostas-RF-27.md#questão-1)
+- [Questão 2 · informação que a IA não tinha](respostas-RF-27.md#questão-2)
+- [Questão 3 · início da implementação e critério mal entendido](respostas-RF-27.md#questão-3)
+- [Questão 4 · caminho do requisito ao merge](respostas-RF-27.md#questão-4)
 
 ## Observação
 
