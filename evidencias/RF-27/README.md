@@ -19,4 +19,23 @@
 | Não mudar configuração compartilhada sem decisão | D8 mudou outro fluxo sem ninguém pedir. |
 | Teste antes do código; skills da equipe | Processo da segunda rodada (E3, I3; E4). |
 
+## Prints das conversas (E1)
+
+Capturas da sessão do Claude Code (Claude Opus 5.5, 04/12/2026, horário local UTC−3) que comprovam as entradas do E1.
+
+| Print | Entradas do E1 |
+|---|---|
+| [1.png](prints/1.png) | P3: requisito com outras palavras, atores e trechos vagos |
+| [2.png](prints/2.png) | P4: lacunas × decisões D1–D15 |
+| [3.png](prints/3.png) | P5: decisões do aluno para as 11 lacunas |
+| [4.png](prints/4.png) | P6: complementos das decisões e conflitos apontados |
+| [5.png](prints/5.png) | P7: resolução dos conflitos |
+| [6.png](prints/6.png) | P8: D16, D19 e domínio; início da P9 |
+| [7.png](prints/7.png) | P9: decisões da IA (D7–D15) para validar |
+| [8.png](prints/8.png) | P10: aceite e rejeição das D7–D15; início da P11 |
+| [9.png](prints/9.png) | P11: prazo do convite e proposta do critério para link vencido; P12 |
+| [10.png](prints/10.png) | P12: aceite do critério; pedido da P13 |
+| [11.png](prints/11.png) | P13: texto dos critérios CA1–CA17 antes de gravar |
+| [12.png](prints/12.png) | P14: aprovação; pedido da P15 |
+
 As respostas das Questões 1 a 4 estão em [respostas-RF-27.md](../../respostas-RF-27.md).
