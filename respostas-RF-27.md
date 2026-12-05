@@ -4,7 +4,8 @@
 > do suporte. O processo deve ser rápido e seguro. O link enviado deve funcionar por um tempo limitado. Depois de
 > trocar a senha, o usuário já deve entrar direto no sistema. O administrador quer saber quem pediu recuperação de senha.
 
-As referências P3–P16 apontam para [`evidencias/RF-27/E1-prompts-detalhamento.md`](evidencias/RF-27/E1-prompts-detalhamento.md).
+As referências P3–P16 apontam para o [E1](evidencias/RF-27/E1-prompts-detalhamento.md) e as I1–I3 para o
+[E3](evidencias/RF-27/E3-prompts-implementacao.md). A lista das evidências está em [evidencias/RF-27/README.md](evidencias/RF-27/README.md).
 
 ## Como conduzi a IA
 
@@ -82,7 +83,7 @@ P4 mostrou o problema: "A D8 é a mais grave, porque mudou outro fluxo sem ningu
 **Como corrigi:** a informação entrou pelo prompt na P10 ("Convite costuma ser aberto horas depois, e 15 minutos é
 pouco"). Rejeitei a D8. Na P11 o convite passou a valer 24 h, e o prazo da recuperação (15 min, ou 10 min para admin)
 passou a ser conferido pelo próprio sistema. Para não depender de alguém lembrar no prompt da próxima vez, essa
-informação deve ir para o AGENTS.md.
+informação entrou no AGENTS.md da equipe ([E5](evidencias/RF-27/E5/AGENTS-depois.md)).
 
 Outro exemplo, da mesma forma pelo prompt: **o ImovIQ ainda não tem domínio** (P8). Sem isso, a D21 (Resend) não
 funcionaria em produção. A IA transformou a informação numa dependência bloqueante: o RF-27 é testado com o Mailpit e
@@ -92,7 +93,7 @@ só vai para produção quando houver domínio.
 
 ## Questão 3
 
-**O prompt que iniciou a implementação** foi o P1. Ele não tinha contexto nem restrições, e a IA foi direto para o
+**O prompt que iniciou a implementação** foi o P1 ([E3, I1](evidencias/RF-27/E3-prompts-implementacao.md)). Ele não tinha contexto nem restrições, e a IA foi direto para o
 código:
 
 ```
@@ -119,8 +120,8 @@ ou 10 min para admin), então a pessoa não fica logada, a sessão aberta pelo l
 vale mais.' com o botão para pedir outro." Também deixei claro, no CA11, que a pessoa entra direto **depois de salvar**
 a senha nova.
 
-A implementação da primeira rodada foi descartada. A próxima começa só a partir da especificação aprovada (P13–P16),
-com um prompt que proíbe decidir fora das decisões D1–D26.
+A implementação da primeira rodada foi descartada. A segunda começou só depois da especificação aprovada (P13–P16),
+com a skill `/implementar-requisito RF-27` (E3, I3; definição no E4). A skill proíbe decidir fora das decisões D1–D26.
 
 ---
 

@@ -1,3 +1,31 @@
+# E1 · Prompts usados para detalhar o RF-27
+
+Todos os prompts do detalhamento, com data (UTC), modelo e sessão. Prompt e resposta estão como saíram.
+Os prompts P1 e P2 foram da primeira rodada, em que a IA foi direto para o código. Por isso estão no **E3** (I1 e I2),
+marcados como descartados.
+
+| # | Data (UTC) | Modelo | Assunto | Situação |
+|---|---|---|---|---|
+| P1, P2 | 04/12/2026 21:12 e 21:40 | Claude Opus 5.5 | Primeira rodada (ver E3, I1 e I2) | **descartados** |
+| P3 | 04/12/2026 23:06 | Claude Opus 5.5 | Requisito com outras palavras, atores e trechos vagos | usado |
+| P4 | 04/12/2026 23:08 | Claude Opus 5.5 | Lacunas × decisões D1–D15 | usado |
+| P5 | 04/12/2026 23:17 | Claude Opus 5.5 | Decisões do aluno para as 11 lacunas (D16–D26) | usado |
+| P6 | 04/12/2026 23:40 | Claude Opus 5.5 | Complementos das decisões | usado |
+| P7 | 04/12/2026 23:43 | Claude Opus 5.5 | Conflitos entre decisões | usado |
+| P8 | 04/12/2026 23:45 | Claude Opus 5.5 | D16, D19 e domínio | usado |
+| P9 | 04/12/2026 23:46 | Claude Opus 5.5 | Decisões da IA (D7–D15) para validar | usado |
+| P10 | 04/12/2026 23:47 | Claude Opus 5.5 | Aceite e rejeição das D7–D15 | usado |
+| P11 | 04/12/2026 23:49 | Claude Opus 5.5 | Prazo do convite e contraste | usado |
+| P12 | 04/12/2026 23:50 | Claude Opus 5.5 | Critério para link vencido | usado |
+| P13 | 04/12/2026 23:50 | Claude Opus 5.5 | Reescrita das regras e dos critérios | usado |
+| P14 | 04/12/2026 23:52 | Claude Opus 5.5 | Aprovação | usado |
+| P15 | 04/12/2026 23:53 | Claude Opus 5.5 | Fora do escopo e pendências | usado |
+| P16 | 04/12/2026 23:54 | Claude Opus 5.5 | Aprovação | usado |
+
+---
+
+## P3 · requisito com outras palavras, atores e trechos vagos
+
 **Data:** 04/12/2026, 23:06:59 UTC · **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) · **Registro:** sessão `4c069d8e-bcd4-471e-97f7-bfed4356c982`
 (mesma conversa, retomada numa sessão nova do Claude Code).
 
